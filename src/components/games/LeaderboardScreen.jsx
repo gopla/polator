@@ -41,7 +41,8 @@ const LeaderboardScreen = () => {
     if (isFinisihed) {
       update(team_ref, {
         isFinisihed: true,
-        endCondition
+        endCondition,
+        endedAt: Date.now()
       })
 
       navigate(`/${team.teamId}/end`)

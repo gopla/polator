@@ -5,6 +5,7 @@ import { format } from 'date-fns'
 import Swal from 'sweetalert2'
 import { ref, remove } from 'firebase/database'
 import { database, useFirebase } from '../utils/firebase'
+import MatchDetails from '../components/common/MatchDetails'
 
 const History = () => {
   const games_ref = ref(database, 'games')
@@ -132,7 +133,7 @@ const HistoryDetail = ({ game, handleDelete }) => {
     <div className="flex flex-1 flex-col gap-3 overflow-y-auto rounded-2xl border border-gray-200 p-4">
       <div className="flex items-center justify-between">
         <p className="font-bold">
-          {game.createdAt && format(game.createdAt, 'dd-MM-yyyy HH:mm:ss')}
+          {game.endPlayer.playerName} / {game.endPlayer.score} pts
         </p>
 
         <button
@@ -144,11 +145,7 @@ const HistoryDetail = ({ game, handleDelete }) => {
         </button>
       </div>
 
-      <p>
-        {game.endPlayer.playerName} / {game.endPlayer.score} pts
-      </p>
-
-      <p>{game.round} rounds</p>
+      <MatchDetails game={game} />
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-center">
