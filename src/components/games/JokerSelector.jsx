@@ -1,68 +1,33 @@
-import { Stack, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import StyledButton from "../button/StyledButton";
-import { update } from "firebase/database";
-import Whitespace from "../common/Whitespace";
+import { useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import StyledButton from '../button/StyledButton'
+import { update } from 'firebase/database'
+import SegmentedTabs from '../common/SegmentedTabs'
+
+const TABS = [
+  { key: 'fixed', label: 'Fixed' },
+  { key: 'random', label: 'Random' },
+  { key: 'increment', label: 'Increment' }
+]
 
 const JokerSelector = () => {
   const [team, team_ref] = useOutletContext()
   const [jokerType, setJokerType] = useState(team?.jokerType || 'fixed') // fixed, random, increment
 
-  const handleJokerType = (e, type) => {
+  const handleJokerType = (type) => {
     setJokerType(type)
-    update(team_ref, {
-      ...team,
-      jokerType: type
-    })
+    update(team_ref, { jokerType: type })
   }
 
   return (
-    <Stack p={3}>
-      <Typography variant="p" className="text-header">
-        Joker
-      </Typography>
-      <Typography variant="p">Current Round: {team?.round || 1}</Typography>
+    <div className="flex h-full flex-col gap-3 p-3">
+      <h1 className="text-header">Joker</h1>
+      <p>Current Round: {team?.round || 1}</p>
 
-      <Whitespace height={20} />
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto">
+        <SegmentedTabs tabs={TABS} value={jokerType} onChange={handleJokerType} />
 
-      <Stack
-        sx={{
-          height: '69vh',
-          overflowY: 'scroll'
-        }}
-        spacing={3}
-      >
-        <Stack direction="row" sx={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-        }}>
-          <Typography
-            variant="p"
-            onClick={(e) => handleJokerType(e, 'fixed')}
-            sx={{ cursor: 'pointer', color: jokerType === 'fixed' ? 'var(--red-color)' : 'var(--black-color)', textAlign: 'center' }}
-          >
-            Fixed
-          </Typography>
-          <Typography
-            variant="p"
-            onClick={(e) => handleJokerType(e, 'random')}
-            sx={{ cursor: 'pointer', color: jokerType === 'random' ? 'var(--red-color)' : 'var(--black-color)', textAlign: 'center' }}
-          >
-            Random
-          </Typography>
-          <Typography
-            variant="p"
-            onClick={(e) => handleJokerType(e, 'increment')}
-            sx={{ cursor: 'pointer', color: jokerType === 'increment' ? 'var(--red-color)' : 'var(--black-color)', textAlign: 'center' }}
-          >
-            Increment
-          </Typography>
-        </Stack>
-
-        {jokerType === 'fixed' && (
-          <FixedJoker />
-        )}
+        {jokerType === 'fixed' && <FixedJoker />}
 
         {jokerType === 'random' && (
           <RandomJoker team={team} team_ref={team_ref} />
@@ -71,104 +36,89 @@ const JokerSelector = () => {
         {jokerType === 'increment' && (
           <IncrementJoker team={team} team_ref={team_ref} />
         )}
-      </Stack>
-
-  
-
-      
-
-    </Stack>
+      </div>
+    </div>
   )
 }
 
 const FixedJoker = () => {
   return (
-    <Stack sx={{
-      height: '100%',
-      justifyContent: 'center',
-      alignItems: 'center',
-    }}>
-      <Typography variant="p" sx={{
-        fontSize: 72,
-        textAlign: 'center',
-        fontWeight: 700,
-        margin: '50% auto',
-      }}>
-        Joker
-      </Typography>
-    </Stack>
+    <div className="flex flex-1 flex-col items-center justify-center">
+      <p className="text-center text-7xl font-bold">Joker</p>
+    </div>
   )
 }
 
-const RandomJoker = ({team, team_ref}) => {
+const SPIN_TICK_MS = 80
+const SPIN_DURATION_MS = 1200
+
+const RandomJoker = ({ team, team_ref }) => {
   const cards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
-  const [joker, setJoker] = useState(team?.joker || '')
+  const round = team?.round || 1
+  const [joker, setJoker] = useState(team?.jokers?.[round] || '')
+  const [isSpinning, setIsSpinning] = useState(false)
 
   const getRandomCard = () => {
-    const randomCard = cards[Math.floor(Math.random() * cards.length)]
-    setJoker(`${randomCard}`)
-    update(team_ref, {
-      ...team,
-      joker: randomCard
-    })
-    return
+    if (isSpinning) return
+    setIsSpinning(true)
+
+    const spinStartedAt = Date.now()
+    const tick = setInterval(() => {
+      setJoker(cards[Math.floor(Math.random() * cards.length)])
+
+      if (Date.now() - spinStartedAt >= SPIN_DURATION_MS) {
+        clearInterval(tick)
+        const finalCard = cards[Math.floor(Math.random() * cards.length)]
+        setJoker(finalCard)
+        update(team_ref, { [`jokers/${round}`]: finalCard })
+        setIsSpinning(false)
+      }
+    }, SPIN_TICK_MS)
   }
 
-  useEffect(() => {
-    joker === '' && getRandomCard()
-  }, [])
-
   return (
-    <Stack sx={{
-      height: '100%',
-      justifyContent: 'center',
-      alignItems: 'center',
-    }}>
-      <Typography variant="p" sx={{
-        fontSize: 72,
-        textAlign: 'center',
-        fontWeight: 700,
-        margin: '50% auto',
-      }}>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4">
+      <p
+        className={`text-center text-7xl font-bold transition-transform duration-75 ${
+          isSpinning ? 'scale-110 blur-[1px]' : 'scale-100'
+        }`}
+      >
         {joker}
-      </Typography>
-      <StyledButton handleEvent={getRandomCard}>Random Joker</StyledButton>
-    </Stack>
+      </p>
+      <StyledButton handleEvent={getRandomCard} disabled={isSpinning}>
+        {isSpinning ? 'Spinning...' : 'Random Joker'}
+      </StyledButton>
+    </div>
   )
 }
 
 const IncrementJoker = ({ team, team_ref }) => {
   const cards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
-  const [joker, setJoker] = useState(cards[0])
+  const round = team?.round || 1
+  const [joker, setJoker] = useState(
+    team?.jokers?.[round] || team?.jokers?.[round - 1] || cards[0]
+  )
+
+  useEffect(() => {
+    if (team?.jokers?.[round] === undefined) {
+      update(team_ref, { [`jokers/${round}`]: joker })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const incrementJoker = () => {
     const currentIndex = cards.indexOf(joker)
     const nextIndex = currentIndex + 1
     const nextJoker = nextIndex >= cards.length ? cards[0] : cards[nextIndex]
     setJoker(nextJoker)
-    update(team_ref, {
-      ...team,
-      joker: nextJoker
-    })
-    return
+    update(team_ref, { [`jokers/${round}`]: nextJoker })
   }
 
   return (
-    <Stack sx={{
-      height: '100%',
-      justifyContent: 'center',
-      alignItems: 'center',
-    }}>
-      <Typography variant="p" sx={{
-        fontSize: 72,
-        textAlign: 'center',
-        fontWeight: 700,
-        margin: '50% auto',
-      }}>
-        {joker}
-      </Typography>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4">
+      <p className="text-center text-7xl font-bold">{joker}</p>
       <StyledButton handleEvent={incrementJoker}>Increment Joker</StyledButton>
-    </Stack>
+    </div>
   )
 }
 

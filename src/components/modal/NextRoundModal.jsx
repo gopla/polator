@@ -1,15 +1,12 @@
-import { Dialog, DialogTitle, Stack, TextField } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import StyledButtonAlt from '../button/StyledButtonAlt'
-import Whitespace from '../common/Whitespace'
-import { ref, update } from 'firebase/database'
-import { database, useFirebase } from '../../utils/firebase'
+import Modal from '../common/Modal'
+import Input from '../common/Input'
+import { update } from 'firebase/database'
 
 const NextRoundModal = ({ open, handleClose }) => {
-  const teamId = localStorage.getItem('teamId')
-  const team_ref = ref(database, `games/${teamId}`)
-  const team = useFirebase(team_ref)
+  const [team, team_ref] = useOutletContext()
 
   const initialPlayers = team?.players || []
 
@@ -31,7 +28,6 @@ const NextRoundModal = ({ open, handleClose }) => {
 
   const handleSave = () => {
     update(team_ref, {
-      ...team,
       players: team.players.map((teamPlayer) => {
         const correspondingPlayer = players.find(
           (player) => player.id === teamPlayer.id
@@ -73,27 +69,20 @@ const NextRoundModal = ({ open, handleClose }) => {
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Input Score</DialogTitle>
-
-      <Stack p={3}>
-        {players?.map((player, index) => {
-          return (
-            <TextField
-              key={index}
-              label={player.playerName}
-              margin="dense"
-              type="number"
-              onChange={(e) => handleChange(index, e)}
-            />
-          )
-        })}
-
-        <Whitespace height={20} />
+    <Modal open={open} onClose={handleClose} title="Input Score">
+      <div className="flex flex-col gap-3">
+        {players?.map((player, index) => (
+          <Input
+            key={index}
+            label={player.playerName}
+            type="number"
+            onChange={(e) => handleChange(index, e)}
+          />
+        ))}
 
         <StyledButtonAlt handleEvent={handleSave}>Save</StyledButtonAlt>
-      </Stack>
-    </Dialog>
+      </div>
+    </Modal>
   )
 }
 

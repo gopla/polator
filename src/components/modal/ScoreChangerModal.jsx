@@ -1,5 +1,6 @@
-import { Dialog, DialogTitle, Stack, TextField } from '@mui/material'
 import StyledButton from '../button/StyledButton'
+import Modal from '../common/Modal'
+import Input from '../common/Input'
 import { useState } from 'react'
 import Swal from 'sweetalert2'
 import { useOutletContext } from 'react-router-dom'
@@ -19,7 +20,6 @@ const ScoreChangerModal = ({ open, handleClose, player, type }) => {
     }
 
     update(team_ref, {
-      ...team,
       players: team.players.map((_player) => {
         if (player.id === _player.id) {
           return {
@@ -39,23 +39,22 @@ const ScoreChangerModal = ({ open, handleClose, player, type }) => {
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
-      <DialogTitle>
-        {type === 'add' ? 'Add' : 'Substract'} {player?.playerName}'s Score
-      </DialogTitle>
-
-      <Stack p={2} spacing={3}>
-        <TextField
+    <Modal
+      open={open}
+      onClose={handleClose}
+      title={`${type === 'add' ? 'Add' : 'Substract'} ${player?.playerName}'s Score`}
+    >
+      <div className="flex flex-col gap-3">
+        <Input
           type="number"
           label="Score"
-          margin="dense"
           value={score}
           onChange={(e) => setScore(e.target.value)}
         />
 
         <StyledButton handleEvent={handleChangeScore}>Save</StyledButton>
-      </Stack>
-    </Dialog>
+      </div>
+    </Modal>
   )
 }
 

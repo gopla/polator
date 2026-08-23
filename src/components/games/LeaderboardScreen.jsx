@@ -1,18 +1,13 @@
-import { Stack, Typography } from '@mui/material'
 import LeaderCard from '../card/LeaderCard'
 import OtherCard from '../card/OtherCards'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import StyledButtonAlt from '../button/StyledButtonAlt'
-import Whitespace from '../common/Whitespace'
 import NextRoundModal from '../modal/NextRoundModal'
-import { ref, update } from 'firebase/database'
-import { database, useFirebase } from '../../utils/firebase'
+import { update } from 'firebase/database'
 
 const LeaderboardScreen = () => {
-  const teamId = localStorage.getItem('teamId')
-  const team_ref = ref(database, `games/${teamId}`)
-  const team = useFirebase(team_ref)
+  const [team, team_ref] = useOutletContext()
 
   const initialPlayers = team?.players || []
 
@@ -49,28 +44,18 @@ const LeaderboardScreen = () => {
         endCondition
       })
 
-      navigate(`/${teamId}/end`)
+      navigate(`/${team.teamId}/end`)
       return
     }
     setOpenNextRoundModal(true)
   }
 
   return (
-    <Stack p={3}>
-      <Typography variant="p" className="text-header">
-        Leaderboard
-      </Typography>
-      <Typography variant="p">Current Round: {team?.round || 1}</Typography>
+    <div className="flex h-full flex-col gap-3 p-3">
+      <h1 className="text-header">Leaderboard</h1>
+      <p>Current Round: {team?.round || 1}</p>
 
-      <Whitespace height={20} />
-
-      <Stack
-        sx={{
-          height: '65vh',
-          overflowY: 'scroll'
-        }}
-        spacing={3}
-      >
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto">
         {leaderboardData?.map((player, index) => {
           return index === 0 ? (
             <LeaderCard key={index} player={player} />
@@ -78,7 +63,7 @@ const LeaderboardScreen = () => {
             <OtherCard key={index} player={player} rank={index + 1} />
           )
         })}
-      </Stack>
+      </div>
 
       <StyledButtonAlt handleEvent={handleNextRound}>
         {isFinisihed ? 'Finish' : 'Next Round'}
@@ -87,7 +72,7 @@ const LeaderboardScreen = () => {
         open={openNextRoundModal}
         handleClose={() => setOpenNextRoundModal(false)}
       />
-    </Stack>
+    </div>
   )
 }
 

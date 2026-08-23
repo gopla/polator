@@ -1,12 +1,9 @@
-import { Box, Stack, Typography } from '@mui/material'
 import assets from '../assets'
 import StyledButton from '../components/button/StyledButton'
-import Whitespace from '../components/common/Whitespace'
 import StyledButtonAlt from '../components/button/StyledButtonAlt'
 import { v4 as uuid } from 'uuid'
 import { ref, set } from 'firebase/database'
 import { database } from '../utils/firebase'
-import { format } from 'date-fns'
 import { useNavigate } from 'react-router-dom'
 
 const Home = () => {
@@ -19,8 +16,7 @@ const Home = () => {
     localStorage.setItem('teamId', teamId)
     set(team_ref, {
       teamId,
-      date: format(new Date(), 'dd-MM-yyyy'),
-      time: format(new Date(), 'HH:mm:ss'),
+      createdAt: Date.now(),
       round: 1,
       isFinisihed: false
     })
@@ -33,41 +29,22 @@ const Home = () => {
   }
 
   return (
-    <Stack
-      px={3}
-      gap={7}
-      sx={{
-        alignItems: 'center',
-        height: '80vh'
-      }}
-    >
-      <Whitespace height={30} />
-      <Typography variant="p" className="text-header">
-        Card Score
-      </Typography>
+    <div className="flex min-h-dvh flex-col items-center justify-between px-6 py-8">
+      <div className="flex w-full flex-col items-center gap-8">
+        <h1 className="text-header">Card Score</h1>
 
-      <Box
-        component={'img'}
-        src={assets.images.homeImage}
-        sx={{
-          width: '100%',
-          maxWidth: '500px',
-          height: 'auto',
-          objectFit: 'contain'
-        }}
-      />
-      <Whitespace height={30} />
+        <img
+          src={assets.images.homeImage}
+          alt=""
+          className="w-full max-w-[500px] object-contain"
+        />
+      </div>
 
-      <Stack
-        sx={{
-          width: '100%',
-          gap: 2
-        }}
-      >
+      <div className="flex w-full flex-col gap-3">
         <StyledButton handleEvent={handleSubmit}>Start</StyledButton>
         <StyledButtonAlt handleEvent={handleToHistory}>History</StyledButtonAlt>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   )
 }
 

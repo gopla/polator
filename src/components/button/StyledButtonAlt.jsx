@@ -1,23 +1,12 @@
-import { Button } from '@mui/material'
-
 const StyledButtonAlt = ({ handleEvent, children }) => {
   return (
-    <Button
-      variant="outlined"
+    <button
+      type="button"
       onClick={handleEvent}
-      sx={{
-        // backgroundColor: 'var(--red-color)',
-        color: 'var(--black-color)',
-        borderColor: 'var(--black-color)',
-        '&:hover': {
-          borderColor: 'var(--red-color)',
-          color: 'var(--red-color)',
-          boxShadow: 'none'
-        }
-      }}
+      className="w-full rounded-full border-2 border-black px-4 py-3 text-base font-semibold text-black transition-colors hover:border-brand-red hover:text-brand-red active:scale-95"
     >
       {children}
-    </Button>
+    </button>
   )
 }
 

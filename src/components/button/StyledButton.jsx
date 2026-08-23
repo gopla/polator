@@ -1,22 +1,13 @@
-import { Button } from '@mui/material'
-
-const StyledButton = ({ handleEvent, children }) => {
+const StyledButton = ({ handleEvent, children, disabled }) => {
   return (
-    <Button
-      variant="contained"
+    <button
+      type="button"
       onClick={handleEvent}
-      sx={{
-        backgroundColor: 'var(--red-color)',
-        color: '#fff ',
-        '&:hover': {
-          backgroundColor: 'var(--black-color)',
-          color: 'white',
-          boxShadow: 'none'
-        }
-      }}
+      disabled={disabled}
+      className="w-full rounded-full bg-brand-red px-4 py-3 text-base font-semibold text-white transition-colors hover:enabled:bg-black active:enabled:scale-95 disabled:opacity-50"
     >
       {children}
-    </Button>
+    </button>
   )
 }
 

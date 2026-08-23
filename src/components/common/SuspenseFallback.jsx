@@ -1,21 +1,8 @@
-import CircularProgress from '@mui/material/CircularProgress'
-import Stack from '@mui/material/Stack'
-
 const SuspenseFallback = () => {
   return (
-    <Stack
-      sx={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center'
-      }}
-      spacing={2}
-      direction="row"
-    >
-      <CircularProgress />
-    </Stack>
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-brand-red" />
+    </div>
   )
 }
 

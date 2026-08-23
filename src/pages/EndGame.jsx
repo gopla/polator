@@ -1,11 +1,10 @@
-import { Avatar, Stack, Typography } from '@mui/material'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import StyledButton from '../components/button/StyledButton'
 import StyledButtonAlt from '../components/button/StyledButtonAlt'
+import Avatar from '../components/common/Avatar'
 import { ref, set, update } from 'firebase/database'
 import { v4 as uuid } from 'uuid'
 import { database } from '../utils/firebase'
-import { format } from 'date-fns'
 
 const EndGame = () => {
   const [team, team_ref] = useOutletContext()
@@ -19,15 +18,11 @@ const EndGame = () => {
   const newTeam_ref = ref(database, `games/${teamId}`)
 
   const handlePlayAgain = () => {
-    update(team_ref, {
-      ...team,
-      endPlayer
-    })
+    update(team_ref, { endPlayer })
 
     set(newTeam_ref, {
       teamId,
-      date: format(new Date(), 'dd-MM-yyyy'),
-      time: format(new Date(), 'HH:mm:ss'),
+      createdAt: Date.now(),
       round: 1,
       isFinisihed: false,
       players: team?.players?.map((player) => ({
@@ -42,15 +37,11 @@ const EndGame = () => {
   }
 
   const handleNewGame = () => {
-    update(team_ref, {
-      ...team,
-      endPlayer
-    })
+    update(team_ref, { endPlayer })
 
     set(newTeam_ref, {
       teamId,
-      date: format(new Date(), 'dd-MM-yyyy'),
-      time: format(new Date(), 'HH:mm:ss'),
+      createdAt: Date.now(),
       round: 1,
       isFinisihed: false
     })
@@ -61,96 +52,43 @@ const EndGame = () => {
   }
 
   const handleHistory = () => {
-    update(team_ref, {
-      ...team,
-      endPlayer
-    })
+    update(team_ref, { endPlayer })
 
     navigate(`/history`)
   }
 
   const handleExit = () => {
-    update(team_ref, {
-      ...team,
-      endPlayer
-    })
+    update(team_ref, { endPlayer })
 
     navigate(`/`)
   }
 
   return (
-    <Stack
-      p={3}
-      gap={5}
-      sx={{
-        alignItems: 'center',
-        height: '100vh'
-      }}
-    >
-      <Typography variant="p" className="text-header">
+    <div className="flex h-screen flex-col items-center gap-6 p-6">
+      <h1 className="text-header">
         {team?.endCondition === 'win' ? 'Winner!' : 'Loser!'}
-      </Typography>
+      </h1>
 
-      <Stack
-        sx={{
-          alignItems: 'center',
-          width: '100%',
-          height: '100%'
-        }}
-      >
-        <Avatar
-          sx={{
-            width: 100,
-            height: 100,
-            fontSize: 48,
-            marginBottom: 2
-          }}
-        >
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2">
+        <Avatar className="mb-2 h-24 w-24 text-4xl">
           {endPlayer.playerName?.substring(0, 1).toUpperCase()}
         </Avatar>
 
-        <Typography
-          variant="p"
-          sx={{
-            fontWeight: 700,
-            fontSize: 24
-          }}
-        >
-          {endPlayer.playerName}
-        </Typography>
+        <p className="text-2xl font-bold">{endPlayer.playerName}</p>
 
-        <Typography
-          variant="p"
-          sx={{
-            fontWeight: 700,
-            fontSize: 48
-          }}
-        >
-          {endPlayer.score}
-        </Typography>
-      </Stack>
+        <p className="text-5xl font-bold">{endPlayer.score}</p>
+      </div>
 
-      <Stack
-        sx={{
-          width: '100%',
-          gap: 2
-        }}
-      >
+      <div className="flex w-full flex-col gap-3">
         <StyledButton handleEvent={handlePlayAgain}>Play Again</StyledButton>
         <StyledButtonAlt handleEvent={handleNewGame}>New Game</StyledButtonAlt>
-      </Stack>
+      </div>
 
-      <Stack
-        direction={'row'}
-        sx={{
-          width: '100%',
-          gap: 3
-        }}
-      >
+      <div className="flex w-full gap-3">
         <StyledButtonAlt handleEvent={handleHistory}>History</StyledButtonAlt>
         <StyledButton handleEvent={handleExit}>Exit</StyledButton>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   )
 }
 

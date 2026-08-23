@@ -1,7 +1,7 @@
-import { Add, EmojiEvents, Remove } from '@mui/icons-material'
-import { Avatar, Stack, Typography } from '@mui/material'
+import { Plus, Minus } from 'lucide-react'
 import { useState } from 'react'
 import ScoreChangerModal from '../modal/ScoreChangerModal'
+import Avatar from '../common/Avatar'
 
 const OtherCard = ({ player, rank }) => {
   const [isButtonShowed, setIsButtonShowed] = useState(false)
@@ -25,73 +25,39 @@ const OtherCard = ({ player, rank }) => {
   }
 
   return (
-    <Stack>
-      <Stack
-        sx={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          border: '2px solid var(--black-color)',
-          color: 'var(--black-color)',
-          padding: 3
-        }}
-        direction={'row'}
-        spacing={1}
+    <div className="rounded-2xl shadow-sm">
+      <button
+        type="button"
+        onClick={handleShowButton}
+        className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 p-4 text-black"
       >
-        <Typography
-          variant="p"
-          className="text-header"
-          sx={{
-            color: 'var(--black-color)'
-          }}
-        >
-          #{rank}
-        </Typography>
+        <span className="text-header">#{rank}</span>
         <Avatar>{player.playerName?.substring(0, 1).toUpperCase()}</Avatar>
-        <Stack
-          sx={{
-            width: '100%'
-          }}
-        >
-          <Typography variant="p">{player.playerName}</Typography>
-          <Typography
-            variant="p"
-            sx={{
-              fontWeight: 700
-            }}
-          >
-            {player.score}
-          </Typography>
-        </Stack>
-      </Stack>
-      <Stack
-        direction={'row'}
-        sx={{
-          justifyContent: 'space-around',
-          borderBottom: '2px solid var(--black-color)',
-          borderLeft: '2px solid var(--black-color)',
-          borderRight: '2px solid var(--black-color)',
-          display: isButtonShowed ? 'flex' : 'none'
-        }}
-      >
-        <Add
-          sx={{
-            color: 'var(--green-color)',
-            cursor: 'pointer'
-          }}
-          onClick={handleAddScore}
-        />
+        <div className="flex-1 text-left">
+          <p>{player.playerName}</p>
+          <p className="font-bold">{player.score}</p>
+        </div>
+      </button>
 
-        <Remove
-          sx={{
-            color: 'var(--red-color)',
-            cursor: 'pointer'
-          }}
-          onClick={handleSubstractScore}
-        />
-      </Stack>
-    </Stack>
+      {isButtonShowed && (
+        <div className="flex justify-around rounded-b-2xl border border-t-0 border-gray-200 py-2">
+          <button type="button" onClick={handleAddScore}>
+            <Plus className="text-emerald-600" />
+          </button>
+
+          <button type="button" onClick={handleSubstractScore}>
+            <Minus className="text-brand-red" />
+          </button>
+        </div>
+      )}
+
+      <ScoreChangerModal
+        open={openModal}
+        handleClose={() => setOpenModal(false)}
+        player={player}
+        type={scoreType}
+      />
+    </div>
   )
 }
 
